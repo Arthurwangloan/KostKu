@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\TenantController;
 
 // Route Login (tanpa token)
 Route::post('/login', [AuthController::class, 'login']);
@@ -12,6 +13,12 @@ Route::post('/rooms', [RoomController::class, 'store']);
 Route::get('/rooms/{id}', [RoomController::class, 'show']);
 Route::put('/rooms/{id}', [RoomController::class, 'update']);
 Route::delete('/rooms/{id}', [RoomController::class, 'destroy']);
+// Tenant API
+Route::get('/tenants', [TenantController::class, 'index']);
+Route::post('/tenants', [TenantController::class, 'store']);
+Route::get('/tenants/{id}', [TenantController::class, 'show']);
+Route::put('/tenants/{id}', [TenantController::class, 'update']);
+Route::delete('/tenants/{id}', [TenantController::class, 'destroy']);
 
 // Route yang membutuhkan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
