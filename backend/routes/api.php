@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BillController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ComplaintController;
 use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\AnnouncementController;
 
 // Route Login (tanpa token)
 Route::post('/login', [AuthController::class, 'login']);
@@ -33,6 +34,12 @@ Route::delete('/bills/{id}', [BillController::class, 'destroy']);
 Route::get('/payments', [PaymentController::class, 'index']);
 Route::post('/payments', [PaymentController::class, 'store']);
 Route::put('/payments/{id}/verify', [PaymentController::class, 'verify']);
+// Announcement API
+Route::get('/announcements', [AnnouncementController::class, 'index']);
+Route::post('/announcements', [AnnouncementController::class, 'store']);
+Route::get('/announcements/{id}', [AnnouncementController::class, 'show']);
+Route::put('/announcements/{id}', [AnnouncementController::class, 'update']);
+Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy']);
 
 // Complaint API
 Route::get('/complaints', [ComplaintController::class, 'index']);
