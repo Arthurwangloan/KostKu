@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\BillController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\ComplaintController;
 
 // Route Login (tanpa token)
 Route::post('/login', [AuthController::class, 'login']);
@@ -32,6 +33,12 @@ Route::get('/payments', [PaymentController::class, 'index']);
 Route::post('/payments', [PaymentController::class, 'store']);
 Route::put('/payments/{id}/verify', [PaymentController::class, 'verify']);
 
+// Complaint API
+Route::get('/complaints', [ComplaintController::class, 'index']);
+Route::post('/complaints', [ComplaintController::class, 'store']);
+Route::get('/complaints/{id}', [ComplaintController::class, 'show']);
+Route::put('/complaints/{id}', [ComplaintController::class, 'update']);
+Route::delete('/complaints/{id}', [ComplaintController::class, 'destroy']);
 // Route yang membutuhkan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
