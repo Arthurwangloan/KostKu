@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\BillController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ComplaintController;
+use App\Http\Controllers\Api\MessageController;
 
 // Route Login (tanpa token)
 Route::post('/login', [AuthController::class, 'login']);
@@ -39,6 +40,10 @@ Route::post('/complaints', [ComplaintController::class, 'store']);
 Route::get('/complaints/{id}', [ComplaintController::class, 'show']);
 Route::put('/complaints/{id}', [ComplaintController::class, 'update']);
 Route::delete('/complaints/{id}', [ComplaintController::class, 'destroy']);
+// Message API
+Route::get('/complaints/{complaintId}/messages', [MessageController::class, 'index']);
+Route::post('/messages', [MessageController::class, 'store']);
+Route::put('/messages/{id}/read', [MessageController::class, 'markAsRead']);
 // Route yang membutuhkan autentikasi
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
