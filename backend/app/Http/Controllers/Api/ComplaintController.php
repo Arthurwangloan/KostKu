@@ -9,20 +9,39 @@ use Illuminate\Support\Facades\Storage;
 
 class ComplaintController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $complaints = Complaint::with('tenant.user')->latest()->get();
+        $user = $request->user();
+
+        $query = Complaint::with('tenant.user')->latest();
+
+        if ($user->role !== 'admin') {
+            if (!$user->tenant) {
+                return response()->json([
+                    'message' => 'Data penghuni tidak ditemukan.'
+                ], 403);
+            }
+
+            $query->where('tenant_id', $user->tenant->id);
+        }
 
         return response()->json([
             'message' => 'Data pengaduan berhasil diambil.',
-            'data' => $complaints
+            'data' => $query->get()
         ]);
     }
 
     public function store(Request $request)
     {
+        $user = $request->user();
+
+        if ($user->role !== 'tenant' || !$user->tenant) {
+            return response()->json([
+                'message' => 'Hanya penghuni yang dapat membuat pengaduan.'
+            ], 403);
+        }
+
         $validated = $request->validate([
-            'tenant_id' => 'required|exists:tenants,id',
             'title' => 'required|string|max:150',
             'category' => 'required|string|max:100',
             'description' => 'required|string',
@@ -34,6 +53,9 @@ class ComplaintController extends Controller
                 ->store('complaint-photos', 'public');
         }
 
+        $validated['tenant_id'] = $user->tenant->id;
+        $validated['status'] = 'waiting';
+
         $complaint = Complaint::create($validated);
 
         return response()->json([
@@ -42,7 +64,7 @@ class ComplaintController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         $complaint = Complaint::with('tenant.user')->find($id);
 
@@ -50,6 +72,17 @@ class ComplaintController extends Controller
             return response()->json([
                 'message' => 'Data pengaduan tidak ditemukan.'
             ], 404);
+        }
+
+        $user = $request->user();
+
+        if (
+            $user->role !== 'admin' &&
+            (!$user->tenant || $complaint->tenant_id !== $user->tenant->id)
+        ) {
+            return response()->json([
+                'message' => 'Akses ditolak.'
+            ], 403);
         }
 
         return response()->json([
@@ -68,14 +101,41 @@ class ComplaintController extends Controller
             ], 404);
         }
 
-        $validated = $request->validate([
-            'title' => 'sometimes|required|string|max:150',
-            'category' => 'sometimes|required|string|max:100',
-            'description' => 'sometimes|required|string',
-            'status' => 'sometimes|in:waiting,processing,completed',
-            'admin_response' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            $validated = $request->validate([
+                'title' => 'sometimes|required|string|max:150',
+                'category' => 'sometimes|required|string|max:100',
+                'description' => 'sometimes|required|string',
+                'status' => 'sometimes|required|in:waiting,processing,completed',
+                'admin_response' => 'nullable|string',
+                'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            ]);
+        } else {
+            if (
+                $user->role !== 'tenant' ||
+                !$user->tenant ||
+                $complaint->tenant_id !== $user->tenant->id
+            ) {
+                return response()->json([
+                    'message' => 'Akses ditolak.'
+                ], 403);
+            }
+
+            if ($complaint->status !== 'waiting') {
+                return response()->json([
+                    'message' => 'Pengaduan hanya dapat diubah saat masih menunggu.'
+                ], 422);
+            }
+
+            $validated = $request->validate([
+                'title' => 'sometimes|required|string|max:150',
+                'category' => 'sometimes|required|string|max:100',
+                'description' => 'sometimes|required|string',
+                'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            ]);
+        }
 
         if ($request->hasFile('photo')) {
             if ($complaint->photo) {
@@ -90,12 +150,18 @@ class ComplaintController extends Controller
 
         return response()->json([
             'message' => 'Pengaduan berhasil diperbarui.',
-            'data' => $complaint
+            'data' => $complaint->fresh()
         ]);
     }
 
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang dapat menghapus pengaduan.'
+            ], 403);
+        }
+
         $complaint = Complaint::find($id);
 
         if (!$complaint) {

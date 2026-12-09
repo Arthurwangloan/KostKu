@@ -37,6 +37,7 @@ class TenantController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'role' => 'tenant',
             ]);
 
             return Tenant::create([
@@ -53,7 +54,7 @@ class TenantController extends Controller
         ], 201);
     }
 
-    public function show($id)
+    public function show(string $id)
     {
         $tenant = Tenant::with('user')->find($id);
 
@@ -69,7 +70,7 @@ class TenantController extends Controller
         ], 200);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
         $tenant = Tenant::with('user')->find($id);
 
@@ -124,7 +125,7 @@ class TenantController extends Controller
         ], 200);
     }
 
-    public function destroy($id)
+    public function destroy(string $id)
     {
         $tenant = Tenant::find($id);
 

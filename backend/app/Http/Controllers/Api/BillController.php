@@ -8,18 +8,30 @@ use Illuminate\Http\Request;
 
 class BillController extends Controller
 {
-    // Menampilkan semua tagihan
-    public function index()
+    public function index(Request $request)
     {
-        $bills = Bill::with('rental.tenant.user', 'rental.room')->get();
+        $query = Bill::with('rental.tenant.user', 'rental.room');
+
+        if ($request->user()->role !== 'admin') {
+            $tenant = $request->user()->tenant;
+
+            if (!$tenant) {
+                return response()->json([
+                    'message' => 'Data penghuni tidak ditemukan.'
+                ], 403);
+            }
+
+            $query->whereHas('rental', function ($rentalQuery) use ($tenant) {
+                $rentalQuery->where('tenant_id', $tenant->id);
+            });
+        }
 
         return response()->json([
             'message' => 'Data tagihan berhasil diambil.',
-            'data' => $bills,
+            'data' => $query->get(),
         ], 200);
     }
 
-    // Menambahkan tagihan baru
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -39,8 +51,7 @@ class BillController extends Controller
         ], 201);
     }
 
-    // Melihat detail tagihan
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         $bill = Bill::with('rental.tenant.user', 'rental.room')->find($id);
 
@@ -50,13 +61,26 @@ class BillController extends Controller
             ], 404);
         }
 
+        $user = $request->user();
+
+        if ($user->role !== 'admin') {
+            if (
+                !$user->tenant ||
+                !$bill->rental ||
+                $bill->rental->tenant_id !== $user->tenant->id
+            ) {
+                return response()->json([
+                    'message' => 'Akses ditolak. Tagihan ini bukan milik Anda.'
+                ], 403);
+            }
+        }
+
         return response()->json([
             'message' => 'Detail tagihan berhasil diambil.',
             'data' => $bill,
         ], 200);
     }
 
-    // Memperbarui tagihan
     public function update(Request $request, string $id)
     {
         $bill = Bill::find($id);
@@ -84,7 +108,6 @@ class BillController extends Controller
         ], 200);
     }
 
-    // Menghapus tagihan
     public function destroy(string $id)
     {
         $bill = Bill::find($id);

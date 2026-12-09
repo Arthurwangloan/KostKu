@@ -8,10 +8,22 @@ use Illuminate\Http\Request;
 
 class AnnouncementController extends Controller
 {
-    // Menampilkan semua pengumuman
-    public function index()
+    // Menampilkan pengumuman
+    public function index(Request $request)
     {
-        $announcements = Announcement::latest()->get();
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            $announcements = Announcement::latest()->get();
+        } elseif ($user->role === 'tenant') {
+            $announcements = Announcement::where('is_active', true)
+                ->latest()
+                ->get();
+        } else {
+            return response()->json([
+                'message' => 'Akses ditolak.'
+            ], 403);
+        }
 
         return response()->json([
             'message' => 'Data pengumuman berhasil diambil.',
@@ -38,11 +50,20 @@ class AnnouncementController extends Controller
     }
 
     // Menampilkan detail pengumuman
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         $announcement = Announcement::find($id);
 
         if (!$announcement) {
+            return response()->json([
+                'message' => 'Pengumuman tidak ditemukan.'
+            ], 404);
+        }
+
+        if (
+            $request->user()->role === 'tenant' &&
+            !$announcement->is_active
+        ) {
             return response()->json([
                 'message' => 'Pengumuman tidak ditemukan.'
             ], 404);

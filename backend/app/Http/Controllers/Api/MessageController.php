@@ -9,15 +9,25 @@ use Illuminate\Http\Request;
 
 class MessageController extends Controller
 {
-    // Menampilkan riwayat pesan berdasarkan pengaduan
-    public function index($complaintId)
+    public function index(Request $request, $complaintId)
     {
-        $complaint = Complaint::find($complaintId);
+        $complaint = Complaint::with('tenant')->find($complaintId);
 
         if (!$complaint) {
             return response()->json([
                 'message' => 'Data pengaduan tidak ditemukan.'
             ], 404);
+        }
+
+        $user = $request->user();
+
+        if (
+            $user->role !== 'admin' &&
+            (!$user->tenant || $complaint->tenant_id !== $user->tenant->id)
+        ) {
+            return response()->json([
+                'message' => 'Akses ditolak. Anda tidak memiliki pengaduan ini.'
+            ], 403);
         }
 
         $messages = Message::with('sender')
@@ -31,18 +41,28 @@ class MessageController extends Controller
         ]);
     }
 
-    // Mengirim pesan baru
     public function store(Request $request)
     {
         $validated = $request->validate([
             'complaint_id' => 'required|exists:complaints,id',
-            'sender_id' => 'required|exists:users,id',
             'message' => 'required|string',
         ]);
 
+        $user = $request->user();
+        $complaint = Complaint::with('tenant')->findOrFail($validated['complaint_id']);
+
+        if (
+            $user->role !== 'admin' &&
+            (!$user->tenant || $complaint->tenant_id !== $user->tenant->id)
+        ) {
+            return response()->json([
+                'message' => 'Akses ditolak. Anda tidak memiliki pengaduan ini.'
+            ], 403);
+        }
+
         $newMessage = Message::create([
-            'complaint_id' => $validated['complaint_id'],
-            'sender_id' => $validated['sender_id'],
+            'complaint_id' => $complaint->id,
+            'sender_id' => $user->id,
             'message' => $validated['message'],
         ]);
 
@@ -54,15 +74,26 @@ class MessageController extends Controller
         ], 201);
     }
 
-    // Menandai pesan sebagai sudah dibaca
-    public function markAsRead($id)
+    public function markAsRead(Request $request, $id)
     {
-        $message = Message::find($id);
+        $message = Message::with('complaint.tenant')->find($id);
 
         if (!$message) {
             return response()->json([
                 'message' => 'Pesan tidak ditemukan.'
             ], 404);
+        }
+
+        $user = $request->user();
+        $complaint = $message->complaint;
+
+        if (
+            $user->role !== 'admin' &&
+            (!$user->tenant || $complaint->tenant_id !== $user->tenant->id)
+        ) {
+            return response()->json([
+                'message' => 'Akses ditolak.'
+            ], 403);
         }
 
         $message->update([

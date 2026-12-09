@@ -16,6 +16,7 @@ class TenantSeeder extends Seeder
             [
                 'name' => 'Penghuni Contoh',
                 'password' => Hash::make('Tenant12345'),
+                'role' => 'tenant',
             ]
         );
 

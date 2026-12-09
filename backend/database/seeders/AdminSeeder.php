@@ -15,6 +15,7 @@ class AdminSeeder extends Seeder
             [
                 'name' => 'Admin KostManage',
                 'password' => Hash::make('Admin12345'),
+                'role' => 'admin',
             ]
         );
     }

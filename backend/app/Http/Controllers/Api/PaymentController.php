@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    // Menampilkan semua data pembayaran
     public function index()
     {
         $payments = Payment::with('bill.rental.tenant.user', 'bill.rental.room')->get();
@@ -20,9 +19,16 @@ class PaymentController extends Controller
         ], 200);
     }
 
-    // Menambahkan pembayaran dan bukti transfer
     public function store(Request $request)
     {
+        $user = $request->user();
+
+        if ($user->role !== 'tenant' || !$user->tenant) {
+            return response()->json([
+                'message' => 'Hanya penghuni yang dapat mengirim pembayaran.'
+            ], 403);
+        }
+
         $validated = $request->validate([
             'bill_id' => 'required|exists:bills,id',
             'amount' => 'required|numeric|min:1',
@@ -30,7 +36,17 @@ class PaymentController extends Controller
             'proof_image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $bill = Bill::findOrFail($validated['bill_id']);
+        $bill = Bill::with('rental.tenant')->findOrFail($validated['bill_id']);
+
+        if (
+            !$bill->rental ||
+            !$bill->rental->tenant ||
+            $bill->rental->tenant->user_id !== $user->id
+        ) {
+            return response()->json([
+                'message' => 'Akses ditolak. Tagihan ini bukan milik Anda.'
+            ], 403);
+        }
 
         if ($bill->status === 'paid') {
             return response()->json([
@@ -69,7 +85,6 @@ class PaymentController extends Controller
         ], 201);
     }
 
-    // Menyetujui atau menolak pembayaran
     public function verify(Request $request, $id)
     {
         $validated = $request->validate([
@@ -99,15 +114,9 @@ class PaymentController extends Controller
                 : null,
         ]);
 
-        if ($validated['status'] === 'approved') {
-            $payment->bill->update([
-                'status' => 'paid',
-            ]);
-        } else {
-            $payment->bill->update([
-                'status' => 'rejected',
-            ]);
-        }
+        $payment->bill->update([
+            'status' => $validated['status'] === 'approved' ? 'paid' : 'rejected',
+        ]);
 
         return response()->json([
             'message' => $validated['status'] === 'approved'

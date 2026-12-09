@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-use App\Models\Tenant;
 
 class AuthController extends Controller
 {
@@ -25,9 +24,11 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $tenant = Tenant::where('user_id', $user->id)->first();
-
-        $role = $tenant ? 'tenant' : 'admin';
+        if (!in_array($user->role, ['admin', 'tenant'], true)) {
+            return response()->json([
+                'message' => 'Role akun tidak valid.',
+            ], 403);
+        }
 
         $token = $user->createToken('kostmanage-token')->plainTextToken;
 
@@ -37,7 +38,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $role,
+                'role' => $user->role,
             ],
             'token' => $token,
         ], 200);
