@@ -5,6 +5,7 @@ import '../../../services/api_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/storage_service.dart';
 import '../../auth/login_screen.dart';
+import '../profile/admin_profile_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -450,6 +451,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _menuItem(Icons.payments, 'Kelola Pembayaran'),
             _menuItem(Icons.campaign, 'Pengumuman'),
             _menuItem(Icons.report_problem, 'Keluhan'),
+            _menuItem(Icons.admin_panel_settings, 'Profil Admin'),
           ],
         ),
       ),
@@ -579,6 +581,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         title: Text(title),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
+          if (title == 'Profil Admin') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AdminProfileScreen(),
+              ),
+            );
+            return;
+          }
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Menu $title belum tersedia.')),
           );
@@ -586,7 +598,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
     );
   }
-
   @override
   void dispose() {
     _apiService.dispose();
