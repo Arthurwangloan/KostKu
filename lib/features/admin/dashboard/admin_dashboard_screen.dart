@@ -7,6 +7,7 @@ import '../../../services/storage_service.dart';
 import '../../auth/login_screen.dart';
 import '../profile/admin_profile_screen.dart';
 import '../rooms/admin_rooms_screen.dart';
+import '../tenants/admin_tenants_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -557,7 +558,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       title,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text('$tenantName • $formattedDate'),
+                    subtitle: Text('$tenantName â€¢ $formattedDate'),
                     trailing: Chip(
                       label: Text(
                         statusText,
@@ -592,6 +593,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             return;
           }
 
+          if (title == 'Kelola Penghuni') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AdminTenantsScreen(),
+              ),
+            );
+            return;
+          }
           if (title == 'Profil Admin') {
             Navigator.push(
               context,
