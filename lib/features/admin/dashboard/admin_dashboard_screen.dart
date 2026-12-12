@@ -6,6 +6,7 @@ import '../../../services/auth_service.dart';
 import '../../../services/storage_service.dart';
 import '../../auth/login_screen.dart';
 import '../profile/admin_profile_screen.dart';
+import '../rooms/admin_rooms_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -581,6 +582,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         title: Text(title),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
+          if (title == 'Kelola Kamar') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AdminRoomsScreen(),
+              ),
+            );
+            return;
+          }
+
           if (title == 'Profil Admin') {
             Navigator.push(
               context,
