@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\RentalController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\BillController;
 use App\Http\Controllers\Api\PaymentController;
@@ -35,6 +36,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/rooms', [RoomController::class, 'store']);
         Route::put('/rooms/{id}', [RoomController::class, 'update']);
         Route::delete('/rooms/{id}', [RoomController::class, 'destroy']);
+
+        // Daftar penyewaan aktif untuk admin
+        Route::get('/rentals', [RentalController::class, 'index']);
 
         // Pengelolaan penghuni
         Route::get('/tenants', [TenantController::class, 'index']);
