@@ -54,6 +54,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Verifikasi pembayaran
         Route::get('/payments', [PaymentController::class, 'index']);
+        Route::get('/payments/{id}/proof', [PaymentController::class, 'showProof']);
         Route::put('/payments/{id}/verify', [PaymentController::class, 'verify']);
 
         // Pengelolaan pengumuman

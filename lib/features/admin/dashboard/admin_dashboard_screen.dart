@@ -9,6 +9,7 @@ import '../profile/admin_profile_screen.dart';
 import '../rooms/admin_rooms_screen.dart';
 import '../tenants/admin_tenants_screen.dart';
 import '../bills/admin_bills_screen.dart';
+import '../payments/admin_payments_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -64,10 +65,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       throw Exception('Token login tidak ditemukan.');
     }
 
-    final response = await _apiService.get(
-      ApiConstants.bills,
-      token: token,
-    );
+    final response = await _apiService.get(ApiConstants.bills, token: token);
 
     final bills = response['data'];
 
@@ -77,6 +75,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return bills.length;
   }
+
   Future<int> _loadTenantCount() async {
     final token = await _storageService.getToken();
 
@@ -84,10 +83,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       throw Exception('Token login tidak ditemukan.');
     }
 
-    final response = await _apiService.get(
-      ApiConstants.tenants,
-      token: token,
-    );
+    final response = await _apiService.get(ApiConstants.tenants, token: token);
 
     final tenants = response['data'];
 
@@ -105,10 +101,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       throw Exception('Token login tidak ditemukan.');
     }
 
-    final response = await _apiService.get(
-      ApiConstants.payments,
-      token: token,
-    );
+    final response = await _apiService.get(ApiConstants.payments, token: token);
 
     final payments = response['data'];
 
@@ -139,6 +132,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return complaints.length;
   }
+
   Future<List<dynamic>> _loadRecentComplaints() async {
     final token = await _storageService.getToken();
 
@@ -159,6 +153,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return complaints.take(5).toList();
   }
+
   Future<void> _logout() async {
     try {
       await AuthService().logout();
@@ -419,7 +414,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           onPressed: () {
                             setState(() {
                               _complaintCountFuture = _loadComplaintCount();
-    _recentComplaintsFuture = _loadRecentComplaints();
+                              _recentComplaintsFuture = _loadRecentComplaints();
                             });
                           },
                           icon: const Icon(Icons.refresh, color: Colors.red),
@@ -427,7 +422,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         );
                       }
 
-                      return Text('${snapshot.data ?? 0}',
+                      return Text(
+                        '${snapshot.data ?? 0}',
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -474,9 +470,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           future: _recentComplaintsFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+              return const Center(child: CircularProgressIndicator());
             }
 
             if (snapshot.hasError) {
@@ -510,8 +504,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: complaints.length,
-              separatorBuilder: (context, index) =>
-                  const SizedBox(height: 4),
+              separatorBuilder: (context, index) => const SizedBox(height: 4),
               itemBuilder: (context, index) {
                 final complaint = complaints[index];
                 final tenant = complaint['tenant'];
@@ -521,14 +514,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ? user['name']?.toString() ?? 'Penghuni'
                     : 'Penghuni';
 
-                final title =
-                    complaint['title']?.toString() ?? 'Tanpa judul';
+                final title = complaint['title']?.toString() ?? 'Tanpa judul';
 
-                final status =
-                    complaint['status']?.toString() ?? 'waiting';
+                final status = complaint['status']?.toString() ?? 'waiting';
 
-                final createdAt =
-                    complaint['created_at']?.toString();
+                final createdAt = complaint['created_at']?.toString();
 
                 final date = createdAt != null
                     ? DateTime.tryParse(createdAt)
@@ -538,17 +528,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'
                     : '-';
 
-                final statusText = {
-                  'waiting': 'Menunggu',
-                  'processing': 'Diproses',
-                  'completed': 'Selesai',
-                }[status] ?? status;
+                final statusText =
+                    {
+                      'waiting': 'Menunggu',
+                      'processing': 'Diproses',
+                      'completed': 'Selesai',
+                    }[status] ??
+                    status;
 
-                final statusColor = {
-                  'waiting': Colors.orange,
-                  'processing': Colors.blue,
-                  'completed': Colors.green,
-                }[status] ?? Colors.grey;
+                final statusColor =
+                    {
+                      'waiting': Colors.orange,
+                      'processing': Colors.blue,
+                      'completed': Colors.green,
+                    }[status] ??
+                    Colors.grey;
 
                 return Card(
                   child: ListTile(
@@ -559,7 +553,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       title,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text('$tenantName ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ $formattedDate'),
+                    subtitle: Text(
+                      '$tenantName ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ $formattedDate',
+                    ),
                     trailing: Chip(
                       label: Text(
                         statusText,
@@ -577,6 +573,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ],
     );
   }
+
   Widget _menuItem(IconData icon, String title) {
     return Card(
       child: ListTile(
@@ -587,9 +584,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           if (title == 'Kelola Kamar') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const AdminRoomsScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const AdminRoomsScreen()),
             );
             return;
           }
@@ -606,13 +601,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           if (title == 'Kelola Tagihan') {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const AdminBillsScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const AdminBillsScreen()),
             );
             return;
           }
 
+          if (title == 'Kelola Pembayaran') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AdminPaymentsScreen(),
+              ),
+            );
+            return;
+          }
           if (title == 'Profil Admin') {
             Navigator.push(
               context,
@@ -630,6 +632,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
     );
   }
+
   @override
   void dispose() {
     _apiService.dispose();

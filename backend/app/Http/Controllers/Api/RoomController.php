@@ -36,7 +36,7 @@ class RoomController extends Controller
         ], 201);
     }
 
-    public function show($id)
+    public function show(string $id)
     {
         $room = Room::find($id);
 
@@ -52,7 +52,7 @@ class RoomController extends Controller
         ], 200);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
         $room = Room::find($id);
 
@@ -78,7 +78,7 @@ class RoomController extends Controller
         ], 200);
     }
 
-    public function destroy($id)
+    public function destroy(string $id)
     {
         $room = Room::find($id);
 

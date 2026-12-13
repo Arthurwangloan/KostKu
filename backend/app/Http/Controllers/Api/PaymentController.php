@@ -85,6 +85,25 @@ class PaymentController extends Controller
         ], 201);
     }
 
+    public function showProof($id)
+    {
+        $payment = Payment::find($id);
+
+        if (!$payment || !$payment->proof_image) {
+            abort(404, 'Bukti pembayaran tidak ditemukan.');
+        }
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        if (!$disk->exists($payment->proof_image)) {
+            abort(404, 'File bukti pembayaran tidak ditemukan.');
+        }
+
+        return response()->file(
+            $disk->path($payment->proof_image),
+            ['Content-Type' => $disk->mimeType($payment->proof_image)]
+        );
+    }
     public function verify(Request $request, $id)
     {
         $validated = $request->validate([
