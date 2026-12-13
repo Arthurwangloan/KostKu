@@ -11,6 +11,35 @@ use Illuminate\Support\Facades\DB;
 
 class TenantController extends Controller
 {
+    public function profile(Request $request)
+    {
+        if ($request->user()->role !== 'tenant') {
+            return response()->json([
+                'message' => 'Akses hanya untuk penghuni.',
+            ], 403);
+        }
+
+        $tenant = Tenant::with([
+            'user',
+            'rentals' => function ($query) {
+                $query->where('status', 'active')
+                    ->with('room')
+                    ->latest();
+            },
+        ])->where('user_id', $request->user()->id)->first();
+
+        if (!$tenant) {
+            return response()->json([
+                'message' => 'Profil penghuni tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Profil penghuni berhasil diambil.',
+            'data' => $tenant,
+        ], 200);
+    }
+
     public function index()
     {
         $tenants = Tenant::with('user')->get();
@@ -156,3 +185,4 @@ class TenantController extends Controller
         ], 200);
     }
 }
+

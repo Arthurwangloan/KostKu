@@ -1,0 +1,7 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/rooms/4
+method: GET
+headers:
+  Accept: application/json
+order: 4000

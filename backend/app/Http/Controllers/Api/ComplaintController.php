@@ -154,6 +154,34 @@ class ComplaintController extends Controller
         ]);
     }
 
+    public function showPhoto(Request $request, string $id)
+    {
+        if ($request->user()->role !== 'admin') {
+            return response()->json([
+                'message' => 'Hanya admin yang dapat melihat foto pengaduan.'
+            ], 403);
+        }
+
+        $complaint = Complaint::find($id);
+
+        if (!$complaint || !$complaint->photo) {
+            return response()->json([
+                'message' => 'Foto pengaduan tidak ditemukan.'
+            ], 404);
+        }
+
+        $disk = Storage::disk('public');
+
+        if (!$disk->exists($complaint->photo)) {
+            return response()->json([
+                'message' => 'File foto tidak ditemukan.'
+            ], 404);
+        }
+
+        return response()->file($disk->path($complaint->photo), [
+            'Content-Type' => $disk->mimeType($complaint->photo),
+        ]);
+    }
     public function destroy(Request $request, string $id)
     {
         if ($request->user()->role !== 'admin') {

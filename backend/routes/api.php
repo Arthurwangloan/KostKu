@@ -66,11 +66,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/complaints/{id}', [ComplaintController::class, 'destroy']);
     });
 
+    // Profil penghuni yang sedang login
+    Route::get('/tenant/profile', [TenantController::class, 'profile']);
+
     // Tagihan: admin dan penghuni, dengan pembatasan data di controller
     Route::get('/bills', [BillController::class, 'index']);
     Route::get('/bills/{id}', [BillController::class, 'show']);
+// Pembayaran: penghuni mengirim bukti pembayaran
+    // Riwayat pembayaran khusus penghuni
+    Route::get('/tenant/payments', [PaymentController::class, 'tenantIndex']);
 
-    // Pembayaran: penghuni mengirim bukti pembayaran
     Route::post('/payments', [PaymentController::class, 'store']);
 
     // Pengumuman: admin dan penghuni boleh membaca
@@ -81,6 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/complaints', [ComplaintController::class, 'index']);
     Route::post('/complaints', [ComplaintController::class, 'store']);
     Route::get('/complaints/{id}', [ComplaintController::class, 'show']);
+    Route::get('/complaints/{id}/photo', [ComplaintController::class, 'showPhoto']);
     Route::put('/complaints/{id}', [ComplaintController::class, 'update']);
 
     // Pesan pengaduan
@@ -88,3 +94,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/messages', [MessageController::class, 'store']);
     Route::put('/messages/{id}/read', [MessageController::class, 'markAsRead']);
 });
+
+

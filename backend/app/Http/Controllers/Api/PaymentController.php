@@ -19,6 +19,30 @@ class PaymentController extends Controller
         ], 200);
     }
 
+
+    public function tenantIndex(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->role !== 'tenant' || !$user->tenant) {
+            return response()->json([
+                'message' => 'Akses hanya untuk penghuni.',
+            ], 403);
+        }
+
+        $payments = Payment::with('bill.rental.room')
+            ->whereHas('bill.rental', function ($query) use ($user) {
+                $query->where('tenant_id', $user->tenant->id);
+            })
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'message' => 'Riwayat pembayaran berhasil diambil.',
+            'data' => $payments,
+        ], 200);
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();
@@ -85,7 +109,7 @@ class PaymentController extends Controller
         ], 201);
     }
 
-    public function showProof($id)
+    public function showProof(string $id)
     {
         $payment = Payment::find($id);
 
@@ -99,12 +123,15 @@ class PaymentController extends Controller
             abort(404, 'File bukti pembayaran tidak ditemukan.');
         }
 
+        $filePath = $disk->path($payment->proof_image);
+        $mimeType = mime_content_type($filePath) ?: 'application/octet-stream';
+
         return response()->file(
-            $disk->path($payment->proof_image),
-            ['Content-Type' => $disk->mimeType($payment->proof_image)]
+            $filePath,
+            ['Content-Type' => $mimeType]
         );
     }
-    public function verify(Request $request, $id)
+    public function verify(Request $request, string $id)
     {
         $validated = $request->validate([
             'status' => 'required|in:approved,rejected',
@@ -145,3 +172,4 @@ class PaymentController extends Controller
         ], 200);
     }
 }
+

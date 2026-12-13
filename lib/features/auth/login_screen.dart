@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/auth_service.dart';
 import '../admin/dashboard/admin_dashboard_screen.dart';
 import '../tenant/dashboard/tenant_dashboard_screen.dart';
@@ -6,10 +7,7 @@ import '../tenant/dashboard/tenant_dashboard_screen.dart';
 class LoginScreen extends StatefulWidget {
   final ValueChanged<Map<String, dynamic>>? onLoginSuccess;
 
-  const LoginScreen({
-    super.key,
-    this.onLoginSuccess,
-  });
+  const LoginScreen({super.key, this.onLoginSuccess});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -45,15 +43,13 @@ class _LoginScreenState extends State<LoginScreen> {
         if (role == 'admin') {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (_) => const AdminDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
           );
         } else if (role == 'tenant') {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) => const TenantDashboardScreen(),
+              builder: (_) => TenantDashboardScreen(user: user),
             ),
           );
         } else {
@@ -64,10 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) {
@@ -131,10 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text(
                         'Sistem Manajemen Kost',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
                       ),
                       const SizedBox(height: 36),
                       const Text(
@@ -169,9 +159,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (value == null || value.trim().isEmpty) {
                             return 'Email wajib diisi.';
                           }
-                          if (!RegExp(
-                            r'^[^@]+@[^@]+\.[^@]+$',
-                          ).hasMatch(value.trim())) {
+                          if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
+                              .hasMatch(value.trim())) {
                             return 'Format email tidak valid.';
                           }
                           return null;
@@ -246,10 +235,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text(
                         'KostManage © 2026',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),

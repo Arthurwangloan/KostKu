@@ -1,0 +1,23 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:8000/api/rooms
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \    \"room_number\": \"A03\",\r
+
+    \    \"price\": 1000000,\r
+
+    \    \"facilities\": \"AC, WiFi, Kamar Mandi Dalam\",\r
+
+    \    \"description\": \"Kamar kost lantai 1\",\r
+
+    \    \"status\": \"empty\"\r
+
+    }"
+order: 2000

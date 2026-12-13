@@ -5,8 +5,7 @@ import 'package:http/http.dart' as http;
 class ApiService {
   final http.Client _client;
 
-  ApiService({http.Client? client})
-      : _client = client ?? http.Client();
+  ApiService({http.Client? client}) : _client = client ?? http.Client();
 
   Map<String, String> _headers({String? token}) {
     return {
@@ -16,10 +15,7 @@ class ApiService {
     };
   }
 
-  Future<Map<String, dynamic>> get(
-    String url, {
-    String? token,
-  }) async {
+  Future<Map<String, dynamic>> get(String url, {String? token}) async {
     final response = await _client.get(
       Uri.parse(url),
       headers: _headers(token: token),
@@ -42,6 +38,34 @@ class ApiService {
     return _handleResponse(response);
   }
 
+  Future<Map<String, dynamic>> postMultipart(
+    String url, {
+    required Map<String, String> fields,
+    required String fileField,
+    required List<int> fileBytes,
+    required String fileName,
+    String? token,
+  }) async {
+    final request = http.MultipartRequest('POST', Uri.parse(url));
+
+    request.headers['Accept'] = 'application/json';
+
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    request.fields.addAll(fields);
+
+    request.files.add(
+      http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName),
+    );
+
+    final streamedResponse = await _client.send(request);
+    final response = await http.Response.fromStream(streamedResponse);
+
+    return _handleResponse(response);
+  }
+
   Future<Map<String, dynamic>> put(
     String url, {
     Map<String, dynamic>? body,
@@ -56,10 +80,7 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  Future<Map<String, dynamic>> delete(
-    String url, {
-    String? token,
-  }) async {
+  Future<Map<String, dynamic>> delete(String url, {String? token}) async {
     final response = await _client.delete(
       Uri.parse(url),
       headers: _headers(token: token),
@@ -69,9 +90,26 @@ class ApiService {
   }
 
   Map<String, dynamic> _handleResponse(http.Response response) {
-    final dynamic decoded = response.body.isNotEmpty
-        ? jsonDecode(response.body)
-        : <String, dynamic>{};
+    dynamic decoded;
+
+    try {
+      decoded = response.body.isNotEmpty
+          ? jsonDecode(response.body)
+          : <String, dynamic>{};
+    } on FormatException {
+      final preview = response.body.replaceAll(RegExp(r'\s+'), ' ').trim();
+      final shortened = preview.length > 300
+          ? '${preview.substring(0, 300)}...'
+          : preview;
+
+      throw ApiException(
+        message:
+            'Respons server bukan JSON. '
+            'HTTP ${response.statusCode}. '
+            'Isi respons: $shortened',
+        statusCode: response.statusCode,
+      );
+    }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (decoded is Map<String, dynamic>) {
@@ -85,10 +123,7 @@ class ApiService {
         ? decoded['message']?.toString() ?? 'Terjadi kesalahan.'
         : 'Terjadi kesalahan.';
 
-    throw ApiException(
-      message: message,
-      statusCode: response.statusCode,
-    );
+    throw ApiException(message: message, statusCode: response.statusCode);
   }
 
   void dispose() {
@@ -100,10 +135,7 @@ class ApiException implements Exception {
   final String message;
   final int statusCode;
 
-  ApiException({
-    required this.message,
-    required this.statusCode,
-  });
+  ApiException({required this.message, required this.statusCode});
 
   @override
   String toString() => message;

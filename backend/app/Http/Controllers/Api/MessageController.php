@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class MessageController extends Controller
 {
-    public function index(Request $request, $complaintId)
+    public function index(Request $request, string $complaintId)
     {
         $complaint = Complaint::with('tenant')->find($complaintId);
 
@@ -74,7 +74,7 @@ class MessageController extends Controller
         ], 201);
     }
 
-    public function markAsRead(Request $request, $id)
+    public function markAsRead(Request $request, string $id)
     {
         $message = Message::with('complaint.tenant')->find($id);
 
@@ -99,6 +99,8 @@ class MessageController extends Controller
         $message->update([
             'read_at' => now()
         ]);
+
+        $message->refresh();
 
         return response()->json([
             'message' => 'Pesan berhasil ditandai sudah dibaca.',
