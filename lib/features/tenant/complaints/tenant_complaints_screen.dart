@@ -32,8 +32,9 @@ class _TenantComplaintsScreenState extends State<TenantComplaintsScreen> {
     });
     try {
       final token = await _storage.getToken();
-      if (token == null || token.isEmpty)
+      if (token == null || token.isEmpty) {
         throw Exception('Sesi login tidak ditemukan.');
+      }
       final response = await _api.get(ApiConstants.complaints, token: token);
       final data = response['data'];
       if (data is! List) throw Exception('Format data keluhan tidak valid.');
@@ -274,8 +275,9 @@ class _TenantComplaintFormScreenState extends State<TenantComplaintFormScreen> {
     setState(() => _saving = true);
     try {
       final token = await _storage.getToken();
-      if (token == null || token.isEmpty)
+      if (token == null || token.isEmpty) {
         throw Exception('Sesi login tidak ditemukan.');
+      }
       final fields = {
         'title': _title.text.trim(),
         'category': _category!,
@@ -427,8 +429,9 @@ class _TenantComplaintChatScreenState extends State<TenantComplaintChatScreen> {
 
   Future<String> _token() async {
     final value = await _storage.getToken();
-    if (value == null || value.isEmpty)
+    if (value == null || value.isEmpty) {
       throw Exception('Sesi login tidak ditemukan.');
+    }
     return value;
   }
 
@@ -451,15 +454,17 @@ class _TenantComplaintChatScreenState extends State<TenantComplaintChatScreen> {
         _error = null;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scrollController.hasClients)
+        if (_scrollController.hasClients) {
           _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        }
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _loading = false;
           _error = e.toString();
         });
+      }
     }
   }
 
@@ -477,9 +482,10 @@ class _TenantComplaintChatScreenState extends State<TenantComplaintChatScreen> {
       _controller.clear();
       await _loadMessages();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Pesan gagal dikirim: $e')));
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }

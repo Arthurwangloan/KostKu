@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../announcements/tenant_announcements_screen.dart';
 import '../bills/tenant_bills_screen.dart';
 import '../payments/tenant_payments_screen.dart';
 import '../complaints/tenant_complaints_screen.dart';
+import '../profile/tenant_profile_screen.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../services/api_service.dart';
+import '../../../services/auth_service.dart';
 import '../../../services/storage_service.dart';
+import '../../auth/login_screen.dart';
 
 class TenantDashboardScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -22,11 +26,45 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
   final StorageService _storageService = StorageService();
 
   late Future<Map<String, dynamic>> _profileFuture;
+  late Future<List<dynamic>> _announcementsFuture;
 
   @override
   void initState() {
     super.initState();
     _profileFuture = _loadProfile();
+    _announcementsFuture = _loadAnnouncements();
+  }
+
+  Future<void> _logout() async {
+    try {
+      await AuthService().logout();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal logout: $e')));
+    }
+  }
+
+  Future<List<dynamic>> _loadAnnouncements() async {
+    final token = await _storageService.getToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('Token login tidak ditemukan.');
+    }
+    final response = await _apiService.get(
+      ApiConstants.announcements,
+      token: token,
+    );
+    final data = response['data'];
+    if (data is! List) {
+      throw Exception('Data pengumuman tidak valid.');
+    }
+    return data;
   }
 
   Future<Map<String, dynamic>> _loadProfile() async {
@@ -53,6 +91,7 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
   void _refreshProfile() {
     setState(() {
       _profileFuture = _loadProfile();
+      _announcementsFuture = _loadAnnouncements();
     });
   }
 
@@ -101,6 +140,98 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
         title,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
+    );
+  }
+
+  Widget _buildAnnouncementsSection() {
+    return FutureBuilder<List<dynamic>>(
+      future: _announcementsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.all(20),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.error_outline, color: Colors.red),
+              title: const Text('Pengumuman gagal dimuat'),
+              subtitle: const Text('Silakan muat ulang dashboard.'),
+              trailing: IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: _refreshProfile,
+              ),
+            ),
+          );
+        }
+
+        final announcements = snapshot.data ?? [];
+
+        if (announcements.isEmpty) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Belum ada pengumuman terbaru.'),
+            ),
+          );
+        }
+
+        return Column(
+          children: announcements.map((item) {
+            if (item is! Map) {
+              return const SizedBox.shrink();
+            }
+
+            final announcement = Map<String, dynamic>.from(item);
+            final title = announcement['title']?.toString() ?? 'Tanpa Judul';
+            final content = announcement['content']?.toString() ?? '';
+            final date = announcement['published_at']?.toString() ?? '';
+
+            return Card(
+              elevation: 2,
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.campaign, color: Color(0xFF2563EB)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(content),
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        'Dipublikasikan: ${date.length >= 10 ? date.substring(0, 10) : date}',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 
@@ -160,6 +291,8 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
               ],
             ),
           ),
+          _sectionTitle('Pengumuman Terbaru'),
+          _buildAnnouncementsSection(),
           _sectionTitle('Informasi Penghuni'),
           _infoCard(
             icon: Icons.phone,
@@ -210,6 +343,32 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
                 child: Text('Belum ada kamar yang sedang disewa.'),
               ),
             ),
+          Card(
+            elevation: 2,
+            child: ListTile(
+              leading: const Icon(
+                Icons.campaign,
+                color: Color(0xFF7C3AED),
+                size: 28,
+              ),
+              title: const Text(
+                'Pengumuman',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text(
+                'Lihat informasi dan pengumuman dari pemilik kost',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TenantAnnouncementsScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
           Card(
             elevation: 2,
             child: ListTile(
@@ -284,6 +443,46 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
               },
             ),
           ),
+          Card(
+            elevation: 2,
+            child: ListTile(
+              leading: const Icon(
+                Icons.person,
+                color: Color(0xFF2563EB),
+                size: 28,
+              ),
+              title: const Text(
+                'Profil Saya',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text('Lihat informasi akun dan kamar saya'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TenantProfileScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          Card(
+            elevation: 2,
+            child: ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red, size: 28),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.red,
+                ),
+              ),
+              subtitle: const Text('Keluar dari akun penghuni'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _logout,
+            ),
+          ),
         ],
       ),
     );
@@ -304,6 +503,11 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
             onPressed: _refreshProfile,
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat ulang',
+          ),
+          IconButton(
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
           ),
         ],
       ),
