@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../bills/tenant_bills_screen.dart';
 import '../payments/tenant_payments_screen.dart';
+import '../complaints/tenant_complaints_screen.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../services/api_service.dart';
@@ -252,6 +253,32 @@ class _TenantDashboardScreenState extends State<TenantDashboardScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (_) => const TenantPaymentsScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          Card(
+            elevation: 2,
+            child: ListTile(
+              leading: const Icon(
+                Icons.support_agent,
+                color: Color(0xFFEA580C),
+                size: 28,
+              ),
+              title: const Text(
+                'Keluhan Saya',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text(
+                'Kirim keluhan dan lihat status penanganannya',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const TenantComplaintsScreen(),
                   ),
                 );
               },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'admin_complaint_chat_screen.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../services/api_service.dart';
 import '../../../services/storage_service.dart';
@@ -229,6 +230,19 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
                   onPressed: () => _showDetail(complaint),
                   icon: const Icon(Icons.visibility_outlined),
                   label: const Text('Detail'),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AdminComplaintChatScreen(complaint: complaint),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Chat'),
                 ),
                 TextButton.icon(
                   onPressed: () => _deleteComplaint(complaint),
